@@ -4,8 +4,9 @@ import re
 from WkLog_new import log, INFO
 from lxml import etree
 from WkUtils import *
+from tqdm import tqdm, trange
 
-# log.config.level = INFO
+log.config.level = INFO
 
 HOST = "localhost"
 PORT = 3306
@@ -79,7 +80,7 @@ db3.set_table(TABLE3)
 #         "category2": "VARCHAR(255)",
 #         "write_time": "VARCHAR(255)",
 #         "effective": "VARCHAR(255)",
-#         "content": "TEXT",
+#         "content": "LONGTEXT",
 #     },
 #     delete_if_exists=False,
 # )
@@ -199,6 +200,13 @@ def get_all_article_url(skup_exist=True):
             exit(0)
 
 
+def get_content(html_):
+    html = etree.HTML(html_)
+    res = html.xpath('//div[@class="bt-article-02"]//p//text()')
+    text = "\n".join(res)
+    return text
+
+
 def spider_article_info(url):
     resp = session.get(url)
     # print(resp.text)
@@ -223,6 +231,9 @@ def spider_article_info(url):
         result.update({"effective": res2[7].strip().replace("<span>", "").replace("</span>", "")})
         # print(result)
 
+    content = get_content(text)
+    result.update({"content": content})
+
     if db3.exists({"Url": result["Url"]}):
         db3.update({"Url": result["Url"]}, result)
     else:
@@ -233,8 +244,16 @@ def spider_article_info(url):
 def spider_all_article(skip_exist=True):
     data_list = db2.select_all()
     log.info(f"总的数据数为：{len(data_list)}")
-    for data in data_list:
-        url = data.get("url")
+    for i in trange(
+        len(data_list),
+        desc="下载进度",
+        leave=True,
+        unit="items",
+        ncols=100,
+        unit_scale=True,
+        colour="#00ff00",
+    ):
+        url = data_list[i].get("url")
         if db3.exists({"Url": url.split("?")[0]}) and skip_exist:
             log.info(f"数据已存在：{url}")
             continue
@@ -251,9 +270,24 @@ def test():
         result.update({key: res.groupdict().get(key)})
 
 
+def test_get_content():
+    with open("./html.txt", "r", encoding="utf-8") as f:
+        text = f.read()
+    html = etree.HTML(text)
+    res = html.xpath('//div[@class="bt-article-02"]//p//text()')
+    # print(res)
+    # for line in res:
+    #     print(line)
+    res_text = "\n".join(res)
+    print(res_text)
+    with open("./content.txt", "w", encoding="utf-8") as f:
+        f.write(res_text)
+
+
 if __name__ == "__main__":
     # update_type_info()
 
     # url = "http://www.jiangxi.gov.cn/art/2024/4/23/art_4975_4854166.html?xxgkhide=1"
     # spider_article_info(url)
-    spider_all_article()
+    spider_all_article(skip_exist=False)
+    # test_get_content()
