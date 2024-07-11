@@ -1,3 +1,12 @@
+# -*- coding: utf-8 -*-
+# @Date     : 2024-07-11 14:56:44
+# @Author   : WANGKANG
+# @Blog     : https://wangkang1717.github.io
+# @Email    : 1686617586@qq.com
+# @Filepath : main.py
+# @Brief    : spider for kfs
+# Copyright 2024 WANGKANG, All Rights Reserved.
+
 from requests import Session
 from WkMysql import DB
 import re
