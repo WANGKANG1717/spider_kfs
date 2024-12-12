@@ -9,13 +9,26 @@
 
 from requests import Session
 from WkMysql import WkMysql
+from WkMysql.WkMysql import _log
 import re
 from WkLog import log, INFO
 from lxml import etree
-from WkUtils import *
 from tqdm import tqdm, trange
+import time
 
-log.level = INFO
+_log.level = INFO
+
+
+def run_time(func):
+    def wrapper(*args, **kwargs):
+        start_time = time.time()
+        result = func(*args, **kwargs)
+        end_time = time.time()
+        print(f"函数{func.__name__}运行时间：{end_time - start_time:.2f}秒")
+        return result
+
+    return wrapper
+
 
 HOST = "localhost"
 PORT = 3306
