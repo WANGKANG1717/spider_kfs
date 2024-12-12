@@ -8,14 +8,14 @@
 # Copyright 2024 WANGKANG, All Rights Reserved.
 
 from requests import Session
-from WkMysql import DB
+from WkMysql import WkMysql
 import re
-from WkLog_new import log, INFO
+from WkLog import log, INFO
 from lxml import etree
 from WkUtils import *
 from tqdm import tqdm, trange
 
-log.config.level = INFO
+log.level = INFO
 
 HOST = "localhost"
 PORT = 3306
@@ -27,7 +27,7 @@ TABLE2 = "江西省人民政府_article_url"
 TABLE3 = "江西省人民政府_article_info"
 
 session = Session()
-db = DB(HOST, USER, PASSWORD, DATABASE, PORT)
+db = WkMysql(HOST, USER, PASSWORD, DATABASE, PORT)
 db.set_table(TABLE)
 # db.create_table(
 #     {
@@ -42,7 +42,7 @@ db.set_table(TABLE)
 #     delete_if_exists=False,
 # )
 
-db2 = DB(HOST, USER, PASSWORD, DATABASE, PORT)
+db2 = WkMysql(HOST, USER, PASSWORD, DATABASE, PORT)
 db2.set_table(TABLE2)
 # db2.create_table(
 #     {
@@ -59,7 +59,7 @@ db2.set_table(TABLE2)
 #     delete_if_exists=False,
 # )
 
-db3 = DB(HOST, USER, PASSWORD, DATABASE, PORT)
+db3 = WkMysql(HOST, USER, PASSWORD, DATABASE, PORT)
 db3.set_table(TABLE3)
 # db3.create_table(
 #     {
@@ -95,9 +95,7 @@ db3.set_table(TABLE3)
 # )
 # exit(0)
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36 Edg/125.0.0.0"
-}
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36 Edg/125.0.0.0"}
 
 session.headers.update(HEADERS)
 # db.create_table()
@@ -294,9 +292,12 @@ def test_get_content():
 
 
 if __name__ == "__main__":
-    # update_type_info()
+    # 用来更新分类
+    update_type_info()
 
-    # url = "http://www.jiangxi.gov.cn/art/2024/4/23/art_4975_4854166.html?xxgkhide=1"
-    # spider_article_info(url)
+    url = "http://www.jiangxi.gov.cn/art/2024/4/23/art_4975_4854166.html?xxgkhide=1"
+    # 用于批量爬取文章url
+    spider_article_info(url)
+    # 用于批量爬取文章内容
     spider_all_article(skip_exist=False)
     # test_get_content()
