@@ -48,3 +48,4 @@ nuitka_report.xml
 tmp*
 *.tmp
 *.txt
+!requirements.txt
